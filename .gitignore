@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Environment variables (contains real secrets - never commit this)
+.env
+
+# Local file storage fallback (only used when Supabase isn't configured)
+backend/uploads/*
+!backend/uploads/sample-virtualization.pdf
+!backend/uploads/sample-normalization.pdf
+!backend/uploads/sample-python-datastructures.pdf
+!backend/uploads/sample-ml-intro.pdf
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+*.log
+
+# npm
+package-lock.json
+npm-debug.log*

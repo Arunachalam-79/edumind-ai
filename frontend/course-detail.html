@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>
+    (function () {
+      var saved = localStorage.getItem('edumind_theme');
+      var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Course — EduMind AI</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="css/style.css" rel="stylesheet" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="appSidebar"></aside>
+
+    <main class="app-main">
+      <div class="eyebrow mb-1">Course</div>
+      <h4 class="fw-bold" id="courseTitle">Loading...</h4>
+      <p class="text-muted" id="courseDescription"></p>
+
+      <div class="row">
+        <div class="col-lg-7">
+          <!-- Study Materials -->
+          <div class="section-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h6 class="fw-bold mb-0">📄 Study Materials</h6>
+              <span id="facultyUploadTrigger" class="d-none">
+                <button class="btn btn-brand btn-sm" data-bs-toggle="modal" data-bs-target="#uploadMaterialModal">+ Upload</button>
+              </span>
+            </div>
+            <div id="materialsList" class="list-group list-group-flush"></div>
+          </div>
+
+          <!-- Quizzes -->
+          <div class="section-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h6 class="fw-bold mb-0">📝 Quizzes</h6>
+              <span class="d-flex gap-2">
+                <span id="studentFreshQuizTrigger" class="d-none">
+                  <button class="btn btn-outline-secondary btn-sm" onclick="generateFreshCourseQuiz()">🎲 New Fresh Quiz</button>
+                </span>
+                <span id="facultyQuizTrigger" class="d-none">
+                  <button class="btn btn-brand btn-sm" onclick="generateAIQuiz()">🤖 Generate AI Quiz</button>
+                </span>
+              </span>
+            </div>
+            <p class="text-muted small mb-2" id="freshQuizHint">"New Fresh Quiz" always generates brand-new AI questions — great for repeat practice.</p>
+            <div class="stub-note mb-2 d-none" id="quizStubNote">AI-generated quizzes currently use placeholder questions — see backend/services/aiService.js</div>
+            <div id="quizzesList" class="list-group list-group-flush"></div>
+          </div>
+
+          <!-- Assignments -->
+          <div class="section-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h6 class="fw-bold mb-0">🗂️ Assignments</h6>
+              <span id="facultyAssignmentTrigger" class="d-none">
+                <button class="btn btn-brand btn-sm" data-bs-toggle="modal" data-bs-target="#createAssignmentModal">+ New</button>
+              </span>
+            </div>
+            <div id="assignmentsList" class="list-group list-group-flush"></div>
+          </div>
+        </div>
+
+        <div class="col-lg-5">
+          <div class="section-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h6 class="fw-bold mb-0">📢 Announcements</h6>
+              <span id="facultyAnnouncementTrigger" class="d-none">
+                <button class="btn btn-brand btn-sm" data-bs-toggle="modal" data-bs-target="#postAnnouncementModal">+ Post</button>
+              </span>
+            </div>
+            <div id="announcementsList"><p class="text-muted small mb-0">No announcements yet.</p></div>
+          </div>
+
+          <div class="section-card" id="courseCertificateCard" style="display:none;">
+            <h6 class="fw-bold">🎓 Course Certificate</h6>
+            <p class="text-muted small mb-2">Pass at least one quiz in this course with 70%+ to unlock a completion certificate.</p>
+            <button class="btn btn-outline-secondary btn-sm" id="courseCertBtn" onclick="claimCourseCertificate(this)">Claim Course Certificate</button>
+          </div>
+
+          <div class="section-card">
+            <h6 class="fw-bold">🤖 AI Notes Summarizer</h6>
+            <p class="text-muted small">Paste text from a material (or type notes) to get an instant AI summary.</p>
+            <div class="stub-note mb-2 d-none" id="summarizeStubNote">Summaries are currently stubbed — see backend/services/aiService.js</div>
+            <textarea id="summarizeInput" class="form-control mb-2" rows="4" placeholder="Paste notes here..."></textarea>
+            <button class="btn btn-brand btn-sm" onclick="summarize()">Generate Summary</button>
+            <div id="summaryOutput" class="mt-3"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Post Announcement Modal (faculty) -->
+  <div class="modal fade" id="postAnnouncementModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Post Announcement</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="postAnnouncementForm">
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label">Title</label>
+              <input type="text" class="form-control" id="announcementTitle" required />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Message</label>
+              <textarea class="form-control" id="announcementMessage" rows="3" required></textarea>
+            </div>
+            <p class="text-muted small mb-0">This notifies every enrolled student in-app and by email.</p>
+          </div>
+          <div class="modal-footer">
+            <button type="submit" class="btn btn-brand">Post & Notify</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upload Material Modal (faculty) -->
+  <div class="modal fade" id="uploadMaterialModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Upload Study Material</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="uploadMaterialForm">
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label">Title</label>
+              <input type="text" class="form-control" id="materialTitle" required />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">File</label>
+              <input type="file" class="form-control" id="materialFile" required />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="submit" class="btn btn-brand">Upload</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Assignment Modal (faculty) -->
+  <div class="modal fade" id="createAssignmentModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Create Assignment</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="createAssignmentForm">
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label">Title</label>
+              <input type="text" class="form-control" id="assignmentTitle" required />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Description</label>
+              <textarea class="form-control" id="assignmentDescription" rows="2"></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Due Date</label>
+              <input type="date" class="form-control" id="assignmentDueDate" required />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Attachment (optional)</label>
+              <input type="file" class="form-control" id="assignmentFile" />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="submit" class="btn btn-brand">Create</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/sidebar.js"></script>
+  <script src="js/course-detail.js"></script>
+  <script src="js/tilt.js"></script>
+  <script src="js/theme.js"></script>
+</body>
+</html>

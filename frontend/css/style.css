@@ -1,0 +1,970 @@
+/* ==========================================================================
+   EduMind AI — Design System
+   Ink Navy / Fog White / Highlighter Gold / Chalk Teal / Ember Coral / AI Plum
+   Display: Newsreader · Body: Sora · Data: IBM Plex Mono
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600;6..72,700&family=Sora:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap');
+
+:root {
+  /* Palette (theme-aware — flips in dark mode below) */
+  --ink: #101c36;
+  --ink-soft: #3c4a68;
+  --ink-faint: #8792a8;
+  --paper: #f4f6fa;
+  --paper-card: #ffffff;
+  --border: #e3e7ef;
+
+  /* Brand navy — intentionally NOT theme-aware. Used anywhere the design
+     calls for a constant dark-navy accent (buttons, hero panel, avatar,
+     active states) regardless of light/dark mode, so those elements don't
+     flip to unreadable combinations when the page theme changes. */
+  --brand-navy: #101c36;
+  --brand-navy-soft: #3c4a68;
+  --brand-navy-faint: #8792a8;
+
+  --gold: #f2a93b;
+  --gold-dark: #d98f1e;
+  --gold-soft: #fdf1de;
+
+  --teal: #1b8a72;
+  --teal-soft: #e4f5f0;
+
+  --coral: #e2584f;
+  --coral-soft: #fce7e5;
+
+  --plum: #6e56cf;
+  --plum-soft: #ede9fb;
+
+  --stub-text: #92400e;
+
+  /* Type */
+  --font-display: 'Newsreader', Georgia, serif;
+  --font-body: 'Sora', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Consolas', monospace;
+
+  /* Shadows (rgb of ink, varied alpha) */
+  --shadow-sm: 0 1px 2px rgba(16, 28, 54, 0.06);
+  --shadow-md: 0 6px 20px rgba(16, 28, 54, 0.08);
+  --shadow-lg: 0 20px 40px rgba(16, 28, 54, 0.14);
+  --shadow-gold: 0 10px 24px rgba(217, 143, 30, 0.35);
+
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+
+/* -------------------------------------------------------------------------
+   Dark theme — applied when <html data-theme="dark">. Set as early as
+   possible (inline script in <head>, before paint) and toggled by
+   js/theme.js. Persisted in localStorage, so it carries across every page.
+   ------------------------------------------------------------------------- */
+:root[data-theme="dark"] {
+  --ink: #eef1f8;
+  --ink-soft: #b9c1d6;
+  --ink-faint: #7c86a0;
+  --paper: #0e1524;
+  --paper-card: #171f33;
+  --border: #2c3654;
+
+  --gold-soft: rgba(242, 169, 59, 0.16);
+  --teal-soft: rgba(27, 138, 114, 0.22);
+  --coral-soft: rgba(226, 88, 79, 0.22);
+  --plum-soft: rgba(110, 86, 207, 0.26);
+
+  --stub-text: #ffcf86;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.5);
+}
+
+/* Smooth, non-jarring transition when toggling */
+body, .navbar, .card-stat, .section-card, .form-control, .form-select,
+.auth-card, .list-group-item, .modal-content {
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+}
+
+/* -------------------------------------------------------------------------
+   Base
+   ------------------------------------------------------------------------- */
+
+html, body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15.5px;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  color: var(--ink);
+  letter-spacing: -0.01em;
+  font-weight: 600;
+}
+
+a { color: var(--plum); }
+a:hover { color: var(--ink); }
+
+::selection { background: var(--gold-soft); color: var(--ink); }
+
+:focus-visible {
+  outline: 2px solid var(--gold-dark);
+  outline-offset: 2px;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* Bootstrap's .text-muted hardcodes a fixed gray (#6c757d) that ignores our
+   theme system entirely — it was nearly invisible against dark-mode card
+   backgrounds. Override it to use our theme-aware faint-text token instead. */
+.text-muted {
+  color: var(--ink-faint) !important;
+}
+
+.form-control::placeholder,
+.form-select::placeholder {
+  color: var(--ink-faint);
+  opacity: 0.75;
+}
+
+/* -------------------------------------------------------------------------
+   Navbar
+   ------------------------------------------------------------------------- */
+
+.navbar {
+  background: var(--paper-card) !important;
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  padding-top: 0.85rem;
+  padding-bottom: 0.85rem;
+}
+
+.navbar-brand {
+  font-family: var(--font-display) !important;
+  font-weight: 700 !important;
+  font-size: 1.4rem;
+  color: var(--ink) !important;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* -------------------------------------------------------------------------
+   Buttons
+   ------------------------------------------------------------------------- */
+
+.btn {
+  font-family: var(--font-body);
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 1.15rem;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.btn-brand {
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+  border: none;
+  color: var(--brand-navy);
+  box-shadow: 0 4px 14px rgba(217, 143, 30, 0.28);
+}
+.btn-brand:hover {
+  background: linear-gradient(135deg, var(--gold-dark) 0%, var(--gold-dark) 100%);
+  color: var(--brand-navy);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-gold);
+}
+.btn-brand:active { transform: translateY(0); }
+
+.btn-outline-secondary {
+  border: 1.5px solid var(--border);
+  color: var(--ink-soft);
+  background: transparent;
+}
+.btn-outline-secondary:hover {
+  border-color: var(--brand-navy);
+  background: var(--brand-navy);
+  color: #fff;
+}
+
+/* -------------------------------------------------------------------------
+   Forms
+   ------------------------------------------------------------------------- */
+
+.form-control, .form-select {
+  font-family: var(--font-body);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.85rem;
+  background: var(--paper-card);
+}
+.form-control:focus, .form-select:focus {
+  border-color: var(--gold-dark);
+  box-shadow: 0 0 0 4px rgba(242, 169, 59, 0.18);
+}
+.form-label {
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+/* -------------------------------------------------------------------------
+   Nav pills (auth tabs)
+   ------------------------------------------------------------------------- */
+
+.nav-pills .nav-link {
+  font-family: var(--font-body);
+  font-weight: 600;
+  color: var(--ink-faint);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 1rem;
+}
+.nav-pills .nav-link.active {
+  background: var(--brand-navy);
+  color: #fff;
+}
+
+/* -------------------------------------------------------------------------
+   Cards: stat cards (with stacked-paper depth) + section cards
+   ------------------------------------------------------------------------- */
+
+.card-stat {
+  position: relative;
+  background: var(--paper-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  will-change: transform;
+}
+/* Simulated stacked-index-card depth: two offset paper layers behind each stat card */
+.card-stat::before,
+.card-stat::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+  background: var(--paper-card);
+  border: 1px solid var(--border);
+  z-index: -1;
+}
+.card-stat::before { transform: translate(4px, 5px) rotate(1.2deg); opacity: 0.7; }
+.card-stat::after   { transform: translate(8px, 10px) rotate(2.4deg); opacity: 0.4; }
+
+.card-stat:hover {
+  box-shadow: var(--shadow-lg);
+}
+
+.card-stat .stat-value {
+  font-family: var(--font-mono);
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.1;
+}
+.card-stat .stat-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  margin: 0 auto 0.6rem;
+  background: var(--gold-soft);
+}
+
+.section-card {
+  position: relative;
+  background: var(--paper-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  padding: 1.6rem;
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+}
+.section-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--brand-navy) 0%, var(--gold) 100%);
+}
+.section-card h6 {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+
+/* -------------------------------------------------------------------------
+   Topic badges (weak / strong / recommended)
+   ------------------------------------------------------------------------- */
+
+.topic-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin: 0.15rem;
+}
+.topic-weak      { background: var(--coral-soft); color: var(--coral); }
+.topic-strong    { background: var(--teal-soft);  color: var(--teal); }
+.topic-recommend { background: var(--plum-soft);  color: var(--plum); }
+
+/* -------------------------------------------------------------------------
+   List groups (courses / quizzes / assignments rows)
+   ------------------------------------------------------------------------- */
+
+.list-group-item {
+  border: none;
+  border-bottom: 1px solid var(--border);
+  padding: 0.9rem 0.25rem;
+  background: transparent;
+  transition: background 0.15s ease;
+}
+.list-group-item:last-child { border-bottom: none; }
+.list-group-item:hover { background: var(--paper); }
+a.list-group-item { text-decoration: none; color: inherit; }
+
+/* -------------------------------------------------------------------------
+   Badges (course tags, "AI generated" etc.)
+   ------------------------------------------------------------------------- */
+
+.badge.bg-light.text-dark {
+  background: var(--paper) !important;
+  color: var(--ink-soft) !important;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  border: 1px solid var(--border);
+}
+
+/* -------------------------------------------------------------------------
+   Modals
+   ------------------------------------------------------------------------- */
+
+.modal-content {
+  border-radius: var(--radius);
+  border: none;
+  box-shadow: var(--shadow-lg);
+}
+.modal-header { border-bottom: 1px solid var(--border); }
+.modal-footer { border-top: 1px solid var(--border); }
+.modal-title { font-family: var(--font-display); }
+
+/* -------------------------------------------------------------------------
+   Stub note
+   ------------------------------------------------------------------------- */
+
+.stub-note {
+  font-size: 0.78rem;
+  color: var(--stub-text);
+  background: var(--gold-soft);
+  border: 1px dashed var(--gold-dark);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.85rem;
+}
+
+/* ==========================================================================
+   Login / Register page — split hero with 3D flashcard stack signature
+   ========================================================================== */
+
+.auth-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  background: var(--paper);
+}
+@media (max-width: 900px) {
+  .auth-page { grid-template-columns: 1fr; }
+  .hero-panel { min-height: 320px; }
+}
+
+.hero-panel {
+  background: linear-gradient(160deg, var(--brand-navy) 0%, #1c2d52 100%);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 4rem 3.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+/* --- Layered background VFX --- */
+.hero-aurora {
+  position: absolute;
+  inset: -15%;
+  z-index: 0;
+  filter: blur(70px);
+  pointer-events: none;
+}
+.hero-aurora span { position: absolute; border-radius: 50%; opacity: 0.38; }
+.hero-aurora .a1 { width: 340px; height: 340px; background: var(--gold); top: -60px;  left: -40px; animation: auroraDrift1 16s ease-in-out infinite; }
+.hero-aurora .a2 { width: 300px; height: 300px; background: var(--plum); bottom: -60px; right: -20px; animation: auroraDrift2 20s ease-in-out infinite; }
+.hero-aurora .a3 { width: 260px; height: 260px; background: var(--teal); top: 42%; left: 55%; animation: auroraDrift3 22s ease-in-out infinite; }
+
+@keyframes auroraDrift1 { 0%, 100% { transform: translate(0,0); } 50% { transform: translate(50px, 35px); } }
+@keyframes auroraDrift2 { 0%, 100% { transform: translate(0,0); } 50% { transform: translate(-35px, -45px); } }
+@keyframes auroraDrift3 { 0%, 100% { transform: translate(-50%,0); } 50% { transform: translate(-50%,-35px); } }
+
+.hero-grid-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: radial-gradient(circle at 32% 30%, black, transparent 72%);
+  -webkit-mask-image: radial-gradient(circle at 32% 30%, black, transparent 72%);
+}
+
+#particleCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.hero-content { position: relative; z-index: 1; }
+
+/* --- Portal switcher (Student / Faculty / Admin) --- */
+.portal-switcher {
+  display: flex;
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+}
+.portal-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.7rem 0.5rem;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--paper-card);
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.portal-btn .portal-icon { font-size: 1.35rem; }
+.portal-btn:hover { border-color: var(--gold-dark); transform: translateY(-2px); }
+.portal-btn.active {
+  border-color: var(--brand-navy);
+  background: var(--brand-navy);
+  color: #fff;
+  box-shadow: var(--shadow-md);
+}
+
+.admin-link {
+  display: block;
+  width: 100%;
+  text-align: center;
+  background: none;
+  border: none;
+  color: var(--ink-faint);
+  font-size: 0.76rem;
+  font-weight: 600;
+  margin-bottom: 1.4rem;
+  padding: 0.2rem;
+  cursor: pointer;
+}
+.admin-link:hover { color: var(--ink); }
+.admin-link.active { color: var(--plum); }
+
+.auth-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 1.5rem;
+}
+.auth-icon {
+  font-size: 1.6rem;
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  border-radius: 14px;
+  background: var(--gold-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 1rem;
+}
+
+.hero-panel h1 {
+  color: #fff;
+  font-size: 2.6rem;
+  line-height: 1.15;
+  margin-bottom: 1rem;
+  max-width: 480px;
+}
+.hero-panel h1 em {
+  font-style: italic;
+  color: var(--gold);
+}
+.hero-panel p.hero-sub {
+  color: rgba(255,255,255,0.7);
+  max-width: 420px;
+  font-size: 1.02rem;
+  margin-bottom: 3rem;
+}
+
+/* --- 3D flashcard stack --- */
+.hero-stage {
+  perspective: 1400px;
+  width: 100%;
+  max-width: 360px;
+  height: 220px;
+  margin-top: 1rem;
+}
+.flash-stack {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.15s ease-out;
+  animation: flashFloat 6s ease-in-out infinite;
+}
+.flash-card {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+  padding: 1.1rem 1.3rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  backface-visibility: hidden;
+}
+.flash-card .fc-tag {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brand-navy-faint);
+}
+.flash-card p { color: var(--brand-navy-soft); font-size: 0.85rem; margin: 0; }
+.flash-card h3 { font-size: 1.8rem; margin: 0; color: var(--teal); font-family: var(--font-mono); }
+
+.fc-1 { transform: translateZ(-40px) rotate(-9deg) translateY(10px); }
+.fc-2 { transform: translateZ(-20px) rotate(-3deg) translateY(4px); }
+.fc-3 { transform: translateZ(0px)   rotate(4deg)  translateY(2px); }
+.fc-4 { transform: translateZ(24px)  rotate(-2deg); border: 2px solid var(--gold); }
+
+@keyframes flashFloat {
+  0%, 100% { transform: rotateX(4deg) rotateY(-6deg) translateY(0px); }
+  50%      { transform: rotateX(2deg) rotateY(-3deg) translateY(-10px); }
+}
+
+.hero-panel .trust-row {
+  display: flex;
+  gap: 1.75rem;
+  margin-top: 2.5rem;
+  color: rgba(255,255,255,0.55);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+}
+
+.form-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5rem;
+}
+
+.auth-card {
+  max-width: 400px;
+  width: 100%;
+  background: var(--paper-card);
+  border-radius: var(--radius);
+  padding: 2.25rem;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border);
+}
+.auth-card .auth-title {
+  font-size: 1.5rem;
+  margin-bottom: 0.2rem;
+}
+.auth-card .auth-sub {
+  color: var(--ink-faint);
+  font-size: 0.88rem;
+  margin-bottom: 1.5rem;
+}
+
+/* ==========================================================================
+   Dashboards — header, avatar, layout polish
+   ========================================================================== */
+
+.dash-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.75rem;
+}
+.dash-header h4 {
+  font-size: 1.6rem;
+  margin-bottom: 0.15rem;
+}
+.dash-header .eyebrow { display: block; margin-bottom: 0.35rem; }
+
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.user-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--plum), var(--brand-navy));
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+/* Utility: responsive grid gap consistency already handled by Bootstrap's .row.g-3 */
+
+/* Quiz score chart container */
+canvas#scoreChart { max-height: 220px; }
+
+/* -------------------------------------------------------------------------
+   Certificates
+   ------------------------------------------------------------------------- */
+.certificate-card {
+  border: 1.5px dashed var(--gold-dark);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  text-align: center;
+  background: var(--gold-soft);
+}
+.certificate-icon {
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+/* -------------------------------------------------------------------------
+   Leaderboard
+   ------------------------------------------------------------------------- */
+.leaderboard-rank {
+  font-size: 1.4rem;
+  width: 40px;
+  text-align: center;
+  font-family: var(--font-mono);
+  color: var(--ink-faint);
+}
+.leaderboard-you {
+  background: var(--gold-soft);
+  border-radius: var(--radius-sm);
+  padding-left: 0.5rem;
+}
+
+/* -------------------------------------------------------------------------
+   Notification bell
+   ------------------------------------------------------------------------- */
+.notification-bell-wrap { position: relative; }
+
+.notification-dot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--coral);
+  border: 2px solid var(--paper-card);
+}
+
+.notification-panel {
+  position: absolute;
+  top: 46px;
+  right: 0;
+  width: 300px;
+  max-height: 380px;
+  overflow-y: auto;
+  background: var(--paper-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  z-index: 60;
+}
+
+.notification-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.small-link-btn {
+  background: none;
+  border: none;
+  color: var(--plum);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}
+.small-link-btn:hover { color: var(--ink); }
+
+.notification-item {
+  padding: 0.65rem 1rem;
+  border-bottom: 1px solid var(--border);
+  cursor: default;
+}
+.notification-item:last-child { border-bottom: none; }
+.notification-item.unread {
+  background: var(--gold-soft);
+  cursor: pointer;
+}
+
+/* -------------------------------------------------------------------------
+   Confirm dialog (used for logout confirmation, etc.)
+   ------------------------------------------------------------------------- */
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(16, 28, 54, 0.55);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: confirmFadeIn 0.15s ease;
+}
+
+.confirm-dialog {
+  background: var(--paper-card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  padding: 2rem;
+  max-width: 340px;
+  width: 90%;
+  text-align: center;
+  animation: confirmPopIn 0.18s ease;
+}
+
+.confirm-icon {
+  font-size: 2rem;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--gold-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1rem;
+}
+
+.confirm-dialog h5 {
+  margin-bottom: 0.5rem;
+}
+
+.confirm-dialog p {
+  color: var(--ink-faint);
+  font-size: 0.88rem;
+  margin-bottom: 1.5rem;
+}
+
+.confirm-actions {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: center;
+}
+
+@keyframes confirmFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes confirmPopIn { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: scale(1); } }
+/* ==========================================================================
+   App shell — persistent sidebar + full-width main content.
+   Replaces the old top-navbar + narrow centered .container, which left
+   large dead margins on wide screens.
+   ========================================================================== */
+
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  background: var(--paper-card);
+  border-right: 1px solid var(--border);
+  padding: 1.75rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.sidebar-brand {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--ink);
+  margin-bottom: 2.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex-grow: 1;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-sm);
+  color: var(--ink-soft);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.sidebar-link:hover { background: var(--paper); color: var(--ink); }
+.sidebar-link.active {
+  background: var(--brand-navy);
+  color: #fff;
+}
+
+.sidebar-footer {
+  border-top: 1px solid var(--border);
+  padding-top: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.sidebar-footer .user-chip { margin-bottom: 0.9rem; }
+.sidebar-footer .user-chip span {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 150px;
+}
+
+.sidebar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.sidebar-actions .btn { flex-grow: 1; }
+
+.app-main {
+  flex: 1;
+  min-width: 0;
+  padding: 2.25rem 3rem;
+  max-width: 1600px;
+}
+
+@media (max-width: 900px) {
+  .app-shell { flex-direction: column; }
+  .sidebar {
+    width: 100%;
+    height: auto;
+    position: static;
+    flex-direction: row;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .sidebar-brand { margin-bottom: 0; }
+  .sidebar-nav { flex-direction: row; flex-grow: 0; }
+  .sidebar-footer { border-top: none; margin-top: 0; padding-top: 0; margin-left: auto; }
+  .sidebar-footer .user-chip { display: none; }
+  .app-main { padding: 1.5rem; }
+}
+
+/* Quiz attempt page: deliberately no sidebar (focus mode while taking a
+   quiz), but still gets the wider, non-cramped treatment. */
+.focus-shell {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem;
+}
+.focus-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+}
+/* -------------------------------------------------------------------------
+   Theme toggle button
+   ------------------------------------------------------------------------- */
+.theme-toggle-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: var(--paper-card);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.25s ease;
+}
+.theme-toggle-btn:hover {
+  border-color: var(--gold-dark);
+  transform: translateY(-2px) rotate(12deg);
+}
+
+.theme-toggle-floating {
+  position: fixed;
+  top: 1.25rem;
+  right: 1.25rem;
+  z-index: 50;
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.25);
+  color: #fff;
+  backdrop-filter: blur(6px);
+}
+.theme-toggle-floating:hover { border-color: var(--gold); }
